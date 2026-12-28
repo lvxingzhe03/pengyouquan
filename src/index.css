@@ -19,6 +19,26 @@
   --pjl-alert-bg: #FFF1F0;
   --pjl-alert-red: #E03131;
   --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --fs-scale: 1;
+}
+
+/* Lock text size against mobile OS / WeChat / browser automatic font inflation */
+html,
+body,
+#root,
+.phone-frame {
+  -webkit-text-size-adjust: 100% !important;
+  -moz-text-size-adjust: 100% !important;
+  -ms-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+
+html {
+  font-size: calc(16px * var(--fs-scale, 1)) !important;
+}
+
+body {
+  font-size: calc(14px * var(--fs-scale, 1)) !important;
 }
 
 @layer base {
