@@ -1,0 +1,6 @@
+{
+  "name": "微信朋友圈广告 → 拼就乐·辣湘好湖南土菜 1:1 模拟演示",
+  "description": "1:1 复刻微信发现、朋友圈广告、拼就乐·辣湘好湖南土菜小程序点餐、订单详情、微信支付自动开奖、订单历史与到店核销模拟全流程。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
