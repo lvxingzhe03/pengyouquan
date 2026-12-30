@@ -341,9 +341,14 @@ export default function App() {
       setPinFilledCount(0);
       const source = cart.length > 0 ? cart : [DEFAULT_SAMPLE_CART_ITEM];
       const newOrder = createPaidOrder(source, false);
-      navigateTo(newOrder.hasLottery ? 'wheel' : 'success');
+      navigateTo('success');
+      showToast(
+        newOrder.hasLottery
+          ? '支付成功！请完成核销后开启转盘抽奖'
+          : '支付成功！请出示核销码到店取餐'
+      );
     }, 820);
-  }, [cart, createPaidOrder, navigateTo, paying, scheduleTimer]);
+  }, [cart, createPaidOrder, navigateTo, paying, scheduleTimer, showToast]);
 
   const handleRevealOrderPrize = useCallback(
     (orderId: string, prizeAmount: number, isGrand: boolean) => {
@@ -386,7 +391,7 @@ export default function App() {
       if (target === 'success') {
         if (!currentOrderId && orders.length === 0) {
           const source = cart.length > 0 ? cart : [DEFAULT_SAMPLE_CART_ITEM];
-          createPaidOrder(source, true);
+          createPaidOrder(source, false);
         } else if (!currentOrderId && orders.length > 0) {
           setCurrentOrderId(orders[0].id);
         }
@@ -431,17 +436,27 @@ export default function App() {
       const target = orders.find((o) => o.id === orderId);
       if (!target || target.verifyStatus === 'verified') return;
 
+      const shouldLaunchWheel = target.hasLottery && !target.prizeRevealed;
+      if (shouldLaunchWheel) {
+        unlockAudio();
+      }
+
       const nowStr = formatTimestamp(new Date());
       const canSettlePrize =
-        target.hasLottery && (!target.isGrandPrize || target.prizeShared);
+        target.hasLottery &&
+        target.prizeRevealed &&
+        (!target.isGrandPrize || target.prizeShared);
 
       let feedback = '核销成功！';
-      if (target.hasLottery && target.prizeAmount != null) {
+      if (shouldLaunchWheel) {
+        feedback = '核销成功！正在为您开启转盘抽奖';
+      } else if (target.hasLottery && target.prizeAmount != null) {
         feedback = canSettlePrize
           ? `核销成功，¥${formatPrize(target.prizeAmount)} 奖励已到账（演示）`
           : '核销成功！完成分享后即可领取 ¥150 大奖';
       }
 
+      setCurrentOrderId(orderId);
       setOrders((prev) =>
         prev.map((o) => {
           if (o.id !== orderId || o.verifyStatus === 'verified') return o;
@@ -454,8 +469,14 @@ export default function App() {
         })
       );
       showToast(feedback);
+
+      if (shouldLaunchWheel) {
+        scheduleTimer(() => {
+          navigateTo('wheel');
+        }, 480);
+      }
     },
-    [orders, showToast]
+    [navigateTo, orders, scheduleTimer, showToast]
   );
 
   const handleResetAll = useCallback(() => {
@@ -515,7 +536,10 @@ export default function App() {
     ) {
       return 'screen-layer behind';
     }
-    if (id === 'order' && (screen === 'wheel' || screen === 'success')) {
+    if (id === 'order' && screen === 'success') {
+      return 'screen-layer behind';
+    }
+    if (id === 'success' && screen === 'wheel') {
       return 'screen-layer behind';
     }
     if (id === 'orders' && screen === 'verify') return 'screen-layer behind';
@@ -700,7 +724,13 @@ export default function App() {
           ordersCount={orders.length}
           onRefreshQr={() => showToast('核销码状态已刷新')}
           onCopyPayNo={handleCopyPayNo}
-          onOpenWheel={() => navigateTo('wheel')}
+          onOpenWheel={() => {
+            if (currentOrder?.verifyStatus === 'verified' || currentOrder?.prizeRevealed) {
+              navigateTo('wheel');
+            } else {
+              showToast('请先完成核销码核销后参与转盘抽奖');
+            }
+          }}
           onShareReward={handleOpenShareSheet}
           onOpenContact={() => setInfoSheet({ kind: 'contact' })}
           onInviteFriends={() => showToast('已模拟生成邀请链接，好友下单同享福利')}

@@ -271,7 +271,7 @@ export function WheelLotteryScreen({
         {/* Title */}
         <div className="relative z-10 text-center px-[18px] mt-[4px]">
           <div className="text-[12.5px] font-semibold tracking-[1.5px] text-[#FFE8A3]">
-            支付成功 · 正在为您开奖
+            核销成功 · 正在为您开奖
           </div>
           <h1 className="m-0 mt-[6px] text-[30px] font-black tracking-[1.5px] text-transparent bg-clip-text bg-gradient-to-b from-[#FFF9DB] via-[#FFE066] to-[#F59F00] drop-shadow-[0_3px_8px_rgba(0,0,0,0.35)]">
             幸运大转盘

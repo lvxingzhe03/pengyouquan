@@ -177,15 +177,31 @@ export function SuccessScreen({
                           <span className="text-[#2F80ED] font-medium tabular-nums">
                             {order.prizeRevealed && order.prizeAmount != null
                               ? `已开奖1期 红包￥${prizeStr}`
-                              : '待开奖 · 点击右侧抽奖'}
+                              : isVerified
+                              ? '已核销 · 待开启转盘抽奖'
+                              : '核销后自动开启转盘抽奖'}
                           </span>
-                          <button
-                            type="button"
-                            onClick={onOpenWheel}
-                            className="border-0 bg-transparent text-[#2F80ED] underline underline-offset-2 text-[13px] font-medium p-0 cursor-pointer font-sans shrink-0 active:opacity-75"
-                          >
-                            查看抽奖
-                          </button>
+                          {order.prizeRevealed ? (
+                            <button
+                              type="button"
+                              onClick={onOpenWheel}
+                              className="border-0 bg-transparent text-[#2F80ED] underline underline-offset-2 text-[13px] font-medium p-0 cursor-pointer font-sans shrink-0 active:opacity-75"
+                            >
+                              查看抽奖
+                            </button>
+                          ) : isVerified ? (
+                            <button
+                              type="button"
+                              onClick={onOpenWheel}
+                              className="border-0 bg-transparent text-[#D94B26] underline underline-offset-2 text-[13px] font-semibold p-0 cursor-pointer font-sans shrink-0 active:opacity-75"
+                            >
+                              立即抽奖
+                            </button>
+                          ) : (
+                            <span className="text-[12px] text-[#999999] shrink-0">
+                              待核销
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>
@@ -265,11 +281,21 @@ export function SuccessScreen({
                     className="w-full flex items-center justify-between gap-[8px] border-0 bg-transparent p-0 font-sans text-[13px] cursor-pointer active:opacity-75"
                   >
                     <span className="text-[#888888]">抽中奖品</span>
-                    <span className="inline-flex items-center gap-[2px] text-[#D94B26] font-semibold tabular-nums">
+                    <span
+                      className={`inline-flex items-center gap-[2px] font-semibold tabular-nums ${
+                        order.prizeRevealed || isVerified
+                          ? 'text-[#D94B26]'
+                          : 'text-[#888888] font-medium'
+                      }`}
+                    >
                       {order.prizeRevealed && order.prizeAmount != null
                         ? `${prizeStr}元红包`
-                        : '点击去抽奖'}
-                      <ChevronRight className="w-[14px] h-[14px] text-[#B2B2B2]" />
+                        : isVerified
+                        ? '点击立即抽奖'
+                        : '核销后开奖'}
+                      {(order.prizeRevealed || isVerified) && (
+                        <ChevronRight className="w-[14px] h-[14px] text-[#B2B2B2]" />
+                      )}
                     </span>
                   </button>
                 )}

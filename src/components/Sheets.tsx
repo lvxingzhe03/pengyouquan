@@ -461,16 +461,16 @@ export function InfoSheet({
           {content?.kind === 'rules' && (
             <ul className="m-0 pl-[18px]">
               <li>
-                <strong>下单必中奖</strong>：购买「抽奖」分类或带有「即时开奖」标识的促销菜品，支付后立即自动开奖。
+                <strong>下单必中奖</strong>：购买「抽奖」分类或带有「即时开奖」标识的促销菜品，完成核销码核销后自动开启转盘抽奖。
               </li>
               <li>
                 <strong>10单保底大奖</strong>：每10笔抽奖订单必有1单中得 <strong>150元</strong> 大奖，其余为1元起现金小奖。
               </li>
               <li>
-                <strong>不退单说明</strong>：因涉及即时开奖权益，参加抽奖的菜品支付后不支持退单。
+                <strong>不退单说明</strong>：因涉及抽奖权益，参加抽奖的菜品支付后不支持退单。
               </li>
               <li>
-                <strong>领奖要求</strong>：大奖需完成好友或朋友圈分享登记，并于到店核销后发放；小奖核销后自动到账（模拟演示）。
+                <strong>领奖要求</strong>：完成核销即可开启转盘抽奖；大奖需完成好友或朋友圈分享登记，小奖开奖后自动到账（模拟演示）。
               </li>
             </ul>
           )}
@@ -614,13 +614,23 @@ export function InfoSheet({
                     <span className="tabular-nums text-[#06AD56]">{detailOrder.verifiedAt}</span>
                   </div>
                 )}
-                {detailOrder.hasLottery && detailOrder.prizeAmount != null && (
+                {detailOrder.hasLottery && (
                   <div className="flex justify-between">
                     <span>抽奖结果</span>
                     <span className="font-semibold text-[#D93025] tabular-nums">
-                      {detailOrder.isGrandPrize ? '大奖 ' : '小奖 '}¥
-                      {formatPrize(detailOrder.prizeAmount)}
-                      {detailOrder.prizeSettled ? '（已到账）' : ''}
+                      {detailOrder.prizeRevealed && detailOrder.prizeAmount != null ? (
+                        <>
+                          {detailOrder.isGrandPrize ? '大奖 ' : '小奖 '}¥
+                          {formatPrize(detailOrder.prizeAmount)}
+                          {detailOrder.prizeSettled ? '（已到账）' : ''}
+                        </>
+                      ) : (
+                        <span className="text-[#888888] font-medium">
+                          {detailOrder.verifyStatus === 'verified'
+                            ? '已核销 · 待开启抽奖'
+                            : '核销后开启转盘抽奖'}
+                        </span>
+                      )}
                     </span>
                   </div>
                 )}

@@ -50,6 +50,11 @@ export function OrdersHistoryScreen({
 
   const getPrizeStatusText = (order: OrderRecord) => {
     if (!order.hasLottery || order.prizeAmount == null) return null;
+    if (!order.prizeRevealed) {
+      return order.verifyStatus === 'verified'
+        ? '已核销 · 待开启转盘抽奖'
+        : '待核销 · 核销后开启转盘抽奖';
+    }
     const amt = formatPrize(order.prizeAmount);
     if (order.isGrandPrize) {
       if (order.prizeSettled) return `大奖 ¥${amt} · 已到账`;
@@ -228,7 +233,7 @@ export function OrdersHistoryScreen({
                   {prizeText && (
                     <div className="mt-[8px] px-[9px] py-[5px] rounded-[6px] bg-[#FFFDF2] border border-[#F0DFAB] flex items-center justify-between text-[11.5px] text-[#8C6218]">
                       <span>{prizeText}</span>
-                      {order.isGrandPrize && !order.prizeShared && (
+                      {order.prizeRevealed && order.isGrandPrize && !order.prizeShared && (
                         <button
                           type="button"
                           onClick={() => onShareReward(order.id)}

@@ -210,16 +210,20 @@ export function VerifyConsoleScreen({
               )}
             </div>
 
-            {matchedOrder.hasLottery && matchedOrder.prizeAmount != null && (
+            {matchedOrder.hasLottery && (
               <div className="mt-[10px] pt-[9px] border-t border-black/[0.06] text-[12.5px] text-[#444444] flex items-center justify-between gap-[8px]">
                 <span>
-                  {matchedOrder.isGrandPrize
-                    ? matchedOrder.prizeSettled
-                      ? `¥${formatPrize(matchedOrder.prizeAmount)} 大奖已发放至账户（演示）`
-                      : `还差一步：完成分享即可领取 ¥${formatPrize(matchedOrder.prizeAmount)} 大奖`
-                    : `¥${formatPrize(matchedOrder.prizeAmount)} 现金小奖已到账可提现（演示）`}
+                  {!matchedOrder.prizeRevealed
+                    ? '核销成功，即将为您开启转盘抽奖...'
+                    : matchedOrder.prizeAmount != null
+                    ? matchedOrder.isGrandPrize
+                      ? matchedOrder.prizeSettled
+                        ? `¥${formatPrize(matchedOrder.prizeAmount)} 大奖已发放至账户（演示）`
+                        : `还差一步：完成分享即可领取 ¥${formatPrize(matchedOrder.prizeAmount)} 大奖`
+                      : `¥${formatPrize(matchedOrder.prizeAmount)} 现金小奖已到账可提现（演示）`
+                    : '抽奖结果待揭晓'}
                 </span>
-                {matchedOrder.isGrandPrize && !matchedOrder.prizeShared && (
+                {matchedOrder.prizeRevealed && matchedOrder.isGrandPrize && !matchedOrder.prizeShared && (
                   <button
                     type="button"
                     onClick={() => onShareReward(matchedOrder.id)}

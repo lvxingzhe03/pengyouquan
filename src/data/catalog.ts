@@ -13,7 +13,7 @@ export const FLOW_STEPS: { id: ScreenId; num: number; label: string }[] = [
   { id: 'moments', num: 2, label: '朋友圈' },
   { id: 'store', num: 3, label: '辣湘好小程序' },
   { id: 'order', num: 4, label: '订单详情' },
-  { id: 'success', num: 5, label: '支付与开奖' },
+  { id: 'success', num: 5, label: '核销与开奖' },
 ];
 
 export const RESERVE_SLOTS = [
