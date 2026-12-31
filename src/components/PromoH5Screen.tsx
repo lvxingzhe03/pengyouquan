@@ -9,8 +9,8 @@ import {
   X,
 } from 'lucide-react';
 
-const PROMO_H5_TOP_URL = '/assets/moments/promo_h5_top.jpg';
-const PROMO_H5_FOOTER_URL = '/assets/moments/promo_h5_footer.jpg';
+const PROMO_H5_TOP_URL = '/assets/moments/promo_h5_v2_top.jpg';
+const PROMO_H5_FOOTER_URL = '/assets/moments/promo_h5_v2_footer.jpg';
 const PHONE_REGEX = /^1[3-9]\d{9}$/;
 
 interface PromoH5ScreenProps {
@@ -197,7 +197,7 @@ export function PromoH5Screen({
           <div className="bg-[#FFFDF8] rounded-[14px] border border-[#F3C982] shadow-[0_6px_18px_rgba(166,70,0,0.16)] px-[14px] py-[14px]">
             <div className="flex items-center justify-between gap-[8px] mb-[11px]">
               <div className="text-[15.5px] font-bold text-[#B82913] tracking-[0.2px]">
-                填写信息 · 申请免费名额
+                填写信息 · 申请合作名额
               </div>
               <span className="inline-flex items-center gap-[3px] text-[11px] font-medium text-[#07C160]">
                 <ShieldCheck className="w-[13px] h-[13px]" />
@@ -216,7 +216,7 @@ export function PromoH5Screen({
                 <div className="mt-[5px] text-[12.5px] text-[#666666] leading-[1.6] tabular-nums">
                   {submitted.name}（{maskedSubmittedPhone}）
                   <br />
-                  专属顾问将于24小时内联系您确认扶持名额
+                  专属顾问将于24小时内联系您确认合作名额
                 </div>
                 <button
                   type="button"
