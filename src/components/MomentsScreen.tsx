@@ -131,9 +131,9 @@ export function MomentsScreen({
                   </div>
                 </div>
                 <div className="pt-[10px] px-[10px] pb-[9px] text-[15px] leading-[1.44] text-[#191919]">
-                  2027贺新春！5000元朋友圈广告免费送
+                  贺新春！5000元朋友圈广告免费送，
                   <br />
-                  扶持1000家深圳餐饮门店0元入驻获客！
+                  千家餐饮门店0元入驻！
                 </div>
                 <div className="px-[10px] pb-[10px]">
                   <button

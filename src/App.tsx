@@ -514,15 +514,15 @@ export default function App() {
 
   return (
     <div className="stage-bg min-h-screen w-full flex flex-col items-center justify-center p-[18px] px-[14px] pb-[22px] gap-[14px]">
-      {/* Demo mode switcher bar (演示一 / 演示二) */}
+      {/* Demo mode switcher bar */}
       <nav
-        className="demo-mode-bar flex items-center justify-center gap-[8px] bg-white/85 backdrop-blur-[10px] py-[6px] px-[8px] rounded-full shadow-[0_4px_20px_rgba(15,23,42,0.08)] border border-white/85 shrink-0"
+        className="demo-mode-bar flex flex-wrap items-center justify-center gap-[6px] bg-white/85 backdrop-blur-[10px] py-[6px] px-[8px] rounded-full shadow-[0_4px_20px_rgba(15,23,42,0.08)] border border-white/85 shrink-0 max-w-full"
         aria-label="演示流程切换"
       >
         {(
           [
-            { id: 'demo1', label: '演示一' },
-            { id: 'demo2', label: '演示二' },
+            { id: 'demo1', label: '演示一（5000元朋友圈广告免费送）' },
+            { id: 'demo2', label: '演示二（辣湘好朋友圈广告）' },
           ] as const
         ).map((item) => {
           const isActive = demoMode === item.id;
@@ -532,7 +532,7 @@ export default function App() {
               type="button"
               onClick={() => handleSwitchDemo(item.id)}
               aria-pressed={isActive}
-              className={`border-0 rounded-full py-[6px] px-[20px] font-sans text-[13.5px] font-semibold cursor-pointer transition-all whitespace-nowrap ${
+              className={`border-0 rounded-full py-[6px] px-[14px] font-sans text-[12.5px] font-semibold cursor-pointer transition-all whitespace-nowrap ${
                 isActive
                   ? 'bg-[#07C160] text-white shadow-[0_2px_8px_rgba(7,193,96,0.3)]'
                   : 'bg-transparent text-[#555A64] hover:bg-black/[0.05] hover:text-[#111111]'
