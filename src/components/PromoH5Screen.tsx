@@ -9,8 +9,8 @@ import {
   X,
 } from 'lucide-react';
 
-const PROMO_H5_TOP_URL = '/assets/moments/promo_h5_v2_top.jpg';
-const PROMO_H5_FOOTER_URL = '/assets/moments/promo_h5_v2_footer.jpg';
+const PROMO_H5_TOP_URL = '/assets/moments/promo_h5_v3_top.jpg';
+const PROMO_H5_FOOTER_URL = '/assets/moments/promo_h5_v3_footer.jpg';
 const PHONE_REGEX = /^1[3-9]\d{9}$/;
 
 interface PromoH5ScreenProps {
