@@ -131,7 +131,7 @@ export function MomentsScreen({
                   </div>
                 </div>
                 <div className="pt-[10px] px-[10px] pb-[9px] text-[15px] leading-[1.44] text-[#191919]">
-                  餐饮门店朋友圈引流及复购礼包免费送！
+                  拼就乐专业助力餐饮门店提升复购，免费5千元流量大礼包等您领！
                 </div>
                 <div className="px-[10px] pb-[10px]">
                   <button
