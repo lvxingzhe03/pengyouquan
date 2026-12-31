@@ -1,7 +1,7 @@
 import { ASSETS, type AssetKey } from '../data/assets';
 import type { DemoMode } from '../types';
 
-const DEMO1_AD_HERO_URL = '/assets/aistudio/___c756e22e.jpg';
+const DEMO1_AD_HERO_URL = '/assets/aistudio/_____20261231165222_1610_27_9d3972bb.jpg';
 
 interface MomentsScreenProps {
   className: string;
@@ -122,10 +122,10 @@ export function MomentsScreen({
                 className="pulse-guide mt-[8px] bg-[#F7F7F7] active:bg-[#F2F2F2] active:scale-[0.992] rounded-[6px] overflow-hidden border-[0.5px] border-[#ECECEC] cursor-pointer transition-transform duration-150 group"
               >
                 <div className="p-[8px] pb-0">
-                  <div className="relative w-full aspect-[16/9] rounded-[5px] overflow-hidden bg-[#FFCE85]">
+                  <div className="relative w-full aspect-[16/9] rounded-[5px] overflow-hidden bg-[#D91E18]">
                     <img
                       src={DEMO1_AD_HERO_URL}
-                      alt="祝餐饮老板们年行大运 贺新春2027 5000元朋友圈广告免费送"
+                      alt="祝餐饮老板们羊年大吉财源滚滚 贺新春2027 5000元朋友圈广告免费送"
                       className="w-full h-full object-cover block"
                     />
                   </div>
