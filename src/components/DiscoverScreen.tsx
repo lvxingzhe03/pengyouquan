@@ -1,5 +1,8 @@
+import type { DemoMode } from '../types';
+
 interface DiscoverScreenProps {
   className: string;
+  demoMode: DemoMode;
   pendingVerifyCount: number;
   onEnterMoments: () => void;
   onLaunchMiniProgram: () => void;
@@ -9,12 +12,14 @@ interface DiscoverScreenProps {
 
 export function DiscoverScreen({
   className,
+  demoMode,
   pendingVerifyCount,
   onEnterMoments,
   onLaunchMiniProgram,
   onOpenVerify,
   onToast,
 }: DiscoverScreenProps) {
+  const isDemo1 = demoMode === 'demo1';
   return (
     <section className={className} aria-label="微信发现页">
       <header className="h-[48px] shrink-0 bg-[#EDEDED] grid grid-cols-[76px_1fr_76px] items-center px-[12px] relative z-10">
@@ -117,7 +122,9 @@ export function DiscoverScreen({
         <div className="bg-white mb-[8px]">
           <button
             type="button"
-            onClick={onOpenVerify}
+            onClick={() =>
+              isDemo1 ? onToast('演示一：请点击上方「朋友圈」查看活动') : onOpenVerify()
+            }
             className="w-full h-[55px] px-[16px] flex items-center justify-between cursor-pointer bg-white hover:bg-[#F5F5F5] active:bg-[#F5F5F5] transition-colors text-left"
           >
             <span className="flex items-center gap-[15px]">
@@ -139,7 +146,7 @@ export function DiscoverScreen({
               <span className="text-[16px] text-[#191919] font-normal">扫一扫</span>
             </span>
             <span className="flex items-center gap-2">
-              {pendingVerifyCount > 0 && (
+              {!isDemo1 && pendingVerifyCount > 0 && (
                 <span className="text-[12px] text-[#888888] tabular-nums">
                   {pendingVerifyCount}笔待核销
                 </span>
@@ -152,7 +159,9 @@ export function DiscoverScreen({
         <div className="bg-white mb-[8px]">
           <button
             type="button"
-            onClick={onLaunchMiniProgram}
+            onClick={() =>
+              isDemo1 ? onToast('演示一：请点击上方「朋友圈」查看活动') : onLaunchMiniProgram()
+            }
             className="w-full h-[55px] px-[16px] flex items-center justify-between cursor-pointer bg-white hover:bg-[#F5F5F5] active:bg-[#F5F5F5] transition-colors text-left"
           >
             <span className="flex items-center gap-[15px]">

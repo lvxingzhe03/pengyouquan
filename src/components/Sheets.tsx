@@ -441,9 +441,19 @@ export function InfoSheet({
                 本条朋友圈推广由 <strong>拼就乐平台</strong> 投放（本页面为 1:1 交互演示）。
               </p>
               <div className="mt-[10px] p-[10px] bg-[#F7F7F7] rounded-[8px] text-[12.5px] text-[#666666]">
-                <div>广告主：拼就乐本地生活</div>
-                <div>推广内容：辣湘好湖南土菜 · 下单自动开奖活动</div>
-                <div>落地路径：微信朋友圈广告 → 拼就乐小程序</div>
+                {content.demo === 'demo1' ? (
+                  <>
+                    <div>广告主：深圳市云客信息技术有限公司</div>
+                    <div>推广内容：拼就乐 2027贺新春 · 5000元朋友圈广告免费送</div>
+                    <div>落地路径：微信朋友圈广告 → H5活动落地页</div>
+                  </>
+                ) : (
+                  <>
+                    <div>广告主：拼就乐本地生活</div>
+                    <div>推广内容：辣湘好湖南土菜 · 核销后自动开奖活动</div>
+                    <div>落地路径：微信朋友圈广告 → 拼就乐小程序</div>
+                  </>
+                )}
               </div>
               <button
                 type="button"

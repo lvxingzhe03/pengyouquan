@@ -1,8 +1,11 @@
 import type { AssetKey } from './data/assets';
 
+export type DemoMode = 'demo1' | 'demo2';
+
 export type ScreenId =
   | 'discover'
   | 'moments'
+  | 'promoH5'
   | 'store'
   | 'order'
   | 'wheel'
@@ -78,7 +81,7 @@ export interface OrderRecord {
 }
 
 export type InfoSheetContent =
-  | { kind: 'ad' }
+  | { kind: 'ad'; demo?: DemoMode }
   | { kind: 'rules' }
   | { kind: 'capsule' }
   | { kind: 'share'; orderId: string }

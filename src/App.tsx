@@ -4,12 +4,12 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ReceiptText, RotateCcw } from 'lucide-react';
 import { DiscoverScreen } from './components/DiscoverScreen';
 import { MiniProgramSplash } from './components/MiniProgramSplash';
 import { MomentsScreen } from './components/MomentsScreen';
 import { OrderScreen } from './components/OrderScreen';
 import { OrdersHistoryScreen } from './components/OrdersHistoryScreen';
+import { PromoH5Screen } from './components/PromoH5Screen';
 import {
   CartDrawerSheet,
   InfoSheet,
@@ -22,14 +22,13 @@ import { VerifyConsoleScreen } from './components/VerifyConsoleScreen';
 import { WheelLotteryScreen } from './components/WheelLotteryScreen';
 import { ASSETS, type AssetKey } from './data/assets';
 import {
-  CORE_FLOW_ORDER,
   DEFAULT_SAMPLE_CART_ITEM,
   DISHES,
-  FLOW_STEPS,
   RESERVE_SLOTS,
 } from './data/catalog';
 import type {
   CartItem,
+  DemoMode,
   FulfillMode,
   InfoSheetContent,
   OrderRecord,
@@ -56,8 +55,9 @@ interface FlyDotState {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<ScreenId>('discover');
-  const [historyStack, setHistoryStack] = useState<ScreenId[]>(['discover']);
+  const [demoMode, setDemoMode] = useState<DemoMode>('demo1');
+  const [screen, setScreen] = useState<ScreenId>('moments');
+  const [historyStack, setHistoryStack] = useState<ScreenId[]>(['discover', 'moments']);
   const [activeCat, setActiveCat] = useState<string>('lottery');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [fulfill, setFulfill] = useState<FulfillMode>('verify');
@@ -378,31 +378,23 @@ export default function App() {
     [showToast]
   );
 
-  const handleJumpStep = useCallback(
-    (target: ScreenId) => {
+  const handleSwitchDemo = useCallback(
+    (nextMode: DemoMode) => {
+      clearScheduledTimers();
       setOpenPopIdx(null);
-      if (target === 'order') {
-        if (cart.length === 0) {
-          setCart([DEFAULT_SAMPLE_CART_ITEM]);
-        }
-        navigateTo('order');
-        return;
-      }
-      if (target === 'success') {
-        if (!currentOrderId && orders.length === 0) {
-          const source = cart.length > 0 ? cart : [DEFAULT_SAMPLE_CART_ITEM];
-          createPaidOrder(source, false);
-        } else if (!currentOrderId && orders.length > 0) {
-          setCurrentOrderId(orders[0].id);
-        }
-        navigateTo('success');
-        return;
-      }
-      const curIdx = CORE_FLOW_ORDER.indexOf(screen);
-      const targetIdx = CORE_FLOW_ORDER.indexOf(target);
-      navigateTo(target, curIdx >= 0 && targetIdx >= 0 && targetIdx < curIdx);
+      setSpecDraft(null);
+      setCartDrawerOpen(false);
+      setWxPayOpen(false);
+      setPaying(false);
+      setPinFilledCount(0);
+      setInfoSheet(null);
+      setLightboxAsset(null);
+      setSplashOpen(false);
+      setDemoMode(nextMode);
+      setHistoryStack(['discover', 'moments']);
+      setScreen('moments');
     },
-    [cart, createPaidOrder, currentOrderId, navigateTo, orders, screen]
+    [clearScheduledTimers]
   );
 
   const handleOpenShareSheet = useCallback((orderId: string) => {
@@ -479,33 +471,6 @@ export default function App() {
     [navigateTo, orders, scheduleTimer, showToast]
   );
 
-  const handleResetAll = useCallback(() => {
-    clearScheduledTimers();
-    setCart([]);
-    setFulfill('verify');
-    setReserveIdx(0);
-    setPromoCode('');
-    setFav(false);
-    setLikes({});
-    setOpenPopIdx(null);
-    setSpecDraft(null);
-    setCartDrawerOpen(false);
-    setWxPayOpen(false);
-    setPaying(false);
-    setPinFilledCount(0);
-    setInfoSheet(null);
-    setLightboxAsset(null);
-    setSplashOpen(false);
-    setOrders([]);
-    setCurrentOrderId(null);
-    setLotteryDrawCount(0);
-    setVerifyPrefill('');
-    setActiveCat('lottery');
-    setHistoryStack(['discover']);
-    setScreen('discover');
-    showToast('已重置为初始状态');
-  }, [clearScheduledTimers, showToast]);
-
   const currentOrder =
     orders.find((o) => o.id === currentOrderId) ?? orders[0] ?? null;
   const pendingVerifyCount = orders.filter((o) => o.verifyStatus === 'pending').length;
@@ -517,7 +482,8 @@ export default function App() {
     if (id === 'discover' && screen !== 'discover') return 'screen-layer behind';
     if (
       id === 'moments' &&
-      (screen === 'store' ||
+      (screen === 'promoH5' ||
+        screen === 'store' ||
         screen === 'order' ||
         screen === 'wheel' ||
         screen === 'success' ||
@@ -546,76 +512,36 @@ export default function App() {
     return 'screen-layer';
   };
 
-  const activeCoreIdx =
-    screen === 'wheel' ? 4 : CORE_FLOW_ORDER.indexOf(screen);
-
   return (
     <div className="stage-bg min-h-screen w-full flex flex-col items-center justify-center p-[18px] px-[14px] pb-[22px] gap-[14px]">
-      {/* Desktop 5-step flow bar + Order History shortcut */}
+      {/* Demo mode switcher bar (演示一 / 演示二) */}
       <nav
-        className="desktop-flow-bar flex items-center justify-center gap-[6px] flex-wrap bg-white/80 backdrop-blur-[10px] py-[7px] px-[12px] rounded-full shadow-[0_4px_20px_rgba(15,23,42,0.08)] border border-white/85"
-        aria-label="流程切换导航"
+        className="demo-mode-bar flex items-center justify-center gap-[8px] bg-white/85 backdrop-blur-[10px] py-[6px] px-[8px] rounded-full shadow-[0_4px_20px_rgba(15,23,42,0.08)] border border-white/85 shrink-0"
+        aria-label="演示流程切换"
       >
-        {FLOW_STEPS.map((step, i) => {
-          const isActive =
-            screen === step.id || (screen === 'wheel' && step.id === 'success');
-          const isDone = activeCoreIdx > i;
+        {(
+          [
+            { id: 'demo1', label: '演示一' },
+            { id: 'demo2', label: '演示二' },
+          ] as const
+        ).map((item) => {
+          const isActive = demoMode === item.id;
           return (
-            <div key={step.id} className="inline-flex items-center gap-[6px]">
-              <button
-                type="button"
-                onClick={() => handleJumpStep(step.id)}
-                className={`border-0 rounded-full py-[5px] px-[11px] font-sans text-[12.5px] font-medium cursor-pointer inline-flex items-center gap-[5px] transition-all ${
-                  isActive
-                    ? 'bg-[#07C160] text-white shadow-[0_2px_8px_rgba(7,193,96,0.3)]'
-                    : isDone
-                    ? 'bg-transparent text-[#06AD56] hover:bg-black/[0.05]'
-                    : 'bg-transparent text-[#555A64] hover:bg-black/[0.05] hover:text-[#111111]'
-                }`}
-              >
-                <span
-                  className={`w-[16px] h-[16px] rounded-full text-[10px] font-bold inline-flex items-center justify-center tabular-nums ${
-                    isActive
-                      ? 'bg-white text-[#07C160]'
-                      : isDone
-                      ? 'bg-[#07C160] text-white'
-                      : 'bg-black/[0.08] text-inherit'
-                  }`}
-                >
-                  {step.num}
-                </span>
-                {step.label}
-              </button>
-              {i < FLOW_STEPS.length - 1 && (
-                <span className="text-[#C0C4CC] text-[12px] select-none">›</span>
-              )}
-            </div>
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => handleSwitchDemo(item.id)}
+              aria-pressed={isActive}
+              className={`border-0 rounded-full py-[6px] px-[20px] font-sans text-[13.5px] font-semibold cursor-pointer transition-all whitespace-nowrap ${
+                isActive
+                  ? 'bg-[#07C160] text-white shadow-[0_2px_8px_rgba(7,193,96,0.3)]'
+                  : 'bg-transparent text-[#555A64] hover:bg-black/[0.05] hover:text-[#111111]'
+              }`}
+            >
+              {item.label}
+            </button>
           );
         })}
-
-        <span className="w-[1px] h-[16px] bg-black/[0.1] mx-[2px]" />
-
-        <button
-          type="button"
-          onClick={openOrdersHistory}
-          className={`border-0 rounded-full py-[5px] px-[11px] font-sans text-[12.5px] font-medium cursor-pointer inline-flex items-center gap-[4px] transition-all tabular-nums ${
-            screen === 'orders' || screen === 'verify'
-              ? 'bg-[#FFE11B] text-[#1A1A1A] font-semibold'
-              : 'bg-black/[0.04] text-[#333333] hover:bg-black/[0.08]'
-          }`}
-        >
-          <ReceiptText className="w-[13.5px] h-[13.5px]" />
-          订单历史{orders.length > 0 ? ` (${orders.length})` : ''}
-        </button>
-
-        <button
-          type="button"
-          onClick={handleResetAll}
-          className="border-0 bg-transparent rounded-full py-[5px] px-[9px] font-sans text-[12px] font-medium text-[#666666] cursor-pointer inline-flex items-center gap-[4px] hover:bg-black/[0.05] hover:text-[#111111]"
-        >
-          <RotateCcw className="w-[12.5px] h-[12.5px]" />
-          重置流程
-        </button>
       </nav>
 
       {/* Phone frame */}
@@ -628,6 +554,7 @@ export default function App() {
       >
         <DiscoverScreen
           className={getLayerClass('discover')}
+          demoMode={demoMode}
           pendingVerifyCount={pendingVerifyCount}
           onEnterMoments={() => navigateTo('moments')}
           onLaunchMiniProgram={launchMiniProgram}
@@ -637,17 +564,25 @@ export default function App() {
 
         <MomentsScreen
           className={getLayerClass('moments')}
+          demoMode={demoMode}
           likes={likes}
           openPopIdx={openPopIdx}
           onBack={() => navigateTo('discover', true)}
+          onOpenPromoH5={() => navigateTo('promoH5')}
           onLaunchMiniProgram={launchMiniProgram}
-          onOpenAdInfo={() => setInfoSheet({ kind: 'ad' })}
+          onOpenAdInfo={() => setInfoSheet({ kind: 'ad', demo: demoMode })}
           onTogglePop={(idx) => setOpenPopIdx((prev) => (prev === idx ? null : idx))}
           onToggleLike={(idx) => {
             setOpenPopIdx(null);
             setLikes((prev) => ({ ...prev, [idx]: !prev[idx] }));
           }}
           onOpenLightbox={(asset) => setLightboxAsset(asset)}
+          onToast={showToast}
+        />
+
+        <PromoH5Screen
+          className={getLayerClass('promoH5')}
+          onClose={() => navigateTo('moments', true)}
           onToast={showToast}
         />
 
